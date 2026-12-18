@@ -1,0 +1,47 @@
+spark:
+  app_name: NYC Yellow Taxi January 2025 Analytics
+  master: "local[2]"
+  shuffle_partitions: 8
+  log_level: WARN
+
+paths:
+  trips: data/raw/yellow_tripdata_2025-01.parquet
+  trips_format: parquet
+  zones: data/raw/taxi_zone_lookup.csv
+  zones_format: csv
+  landing: data/landing
+  curated: data/curated/trips
+  summaries: results/tables
+  charts: results/charts
+
+cleaning:
+  min_fare: 0
+  min_distance: 0
+  max_duration_minutes: 240
+  max_speed_mph: 100
+  impute_passengers: false
+  start_date: "2025-01-01"
+  end_date: "2025-02-01"
+  max_unknown_zone_rate: 0.05
+  max_rejected_rate: 0.30
+
+columns:
+  pickup: tpep_pickup_datetime
+  dropoff: tpep_dropoff_datetime
+  origin: PULocationID
+  destination: DOLocationID
+  zone_key: LocationID
+
+features:
+  duration_minutes: "(unix_timestamp(dropoff_time) - unix_timestamp(pickup_time)) / 60.0"
+  pickup_date: "to_date(pickup_time)"
+  pickup_hour: "hour(pickup_time)"
+  weekday: "date_format(pickup_time, 'EEEE')"
+  weekend: "dayofweek(pickup_time) IN (1, 7)"
+  average_speed: "trip_distance * 60.0 / duration_minutes"
+  tip_percentage: "tip_amount * 100.0 / fare_amount"
+  year: "year(pickup_time)"
+  month: "month(pickup_time)"
+
+benchmark:
+  enabled: false
